@@ -1,0 +1,59 @@
+{
+  "expo": {
+    "name": "endode-washlink",
+    "slug": "endode-washlink",
+    "version": "11.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "scheme": "myapp",
+    "userInterfaceStyle": "light",
+    "newArchEnabled": true,
+    "splash": {
+      "image": "./assets/splash-icon.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#10B981"
+    },
+    "assetBundlePatterns": [
+      "assets/**/*"
+    ],
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.kaleb.endodewashlink"
+    },
+    "android": {
+      "package": "com.kaleb.endodewashlink123newapp",
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/icon.png",
+        "backgroundColor": "#10B981"
+      }
+    },
+    "web": {
+      "bundler": "metro",
+      "output": "single",
+      "favicon": "./assets/icon.png"
+    },
+    "plugins": [
+      "expo-router",
+      "expo-font",
+      "expo-web-browser",
+      "expo-localization"
+    ],
+    "experiments": {
+      "typedRoutes": true
+    },
+    "updates": {
+      "enabled": true,
+      "checkAutomatically": "ON_LOAD",
+      "fallbackToCacheTimeout": 30000,
+      "url": "https://u.expo.dev/7e2b006b-7d53-4790-889a-51ff570b26eb"
+    },
+    "runtimeVersion": "11.0.0",
+    "extra": {
+      "router": {},
+      "eas": {
+        "projectId": "7e2b006b-7d53-4790-889a-51ff570b26eb"
+      },
+      "apiBaseUrl": "https://api.washlinnk.com/api/v1"
+    }
+  }
+}

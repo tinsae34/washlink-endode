@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+        integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+        integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+    <style>
+        body,
+        html {
+            margin: 0;
+            padding: 0;
+            height: 100%;
+            width: 100%;
+        }
+
+        #map {
+            height: 100%;
+            width: 100%;
+        }
+
+        .leaflet-control-attribution {
+            font-size: 10px;
+        }
+    </style>
+</head>
+
+<body>
+    <div id="map"></div>
+    <script>
+        // Custom marker icon to resemble the design
+        const customIcon = L.divIcon({
+            className: 'custom-pin',
+            html: `<div style="background-color: #10B981; width: 30px; height: 30px; border-radius: 50%; border: 3px solid white; box-shadow: 0 4px 6px rgba(0,0,0,0.3);"></div>`,
+            iconSize: [30, 30],
+            iconAnchor: [15, 15]
+        });
+
+        // Initialize map
+        var map = L.map('map', { zoomControl: false }).setView([9.0320, 38.7469], 15);
+
+        // Add OSM tiles (CartoDB Positron for cleaner look)
+        L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
+            attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>',
+            subdomains: 'abcd',
+            maxZoom: 20
+        }).addTo(map);
+
+        // Add marker
+        var marker = L.marker([9.0320, 38.7469], { draggable: true }).addTo(map);
+
+        // Send coordinates to RN
+        function sendLocation(lat, lng) {
+            if (window.ReactNativeWebView) {
+                window.ReactNativeWebView.postMessage(JSON.stringify({ type: 'locationSelected', payload: { latitude: lat, longitude: lng } }));
+            }
+        }
+
+        // Event listeners
+        marker.on('dragend', function (e) {
+            var latlng = marker.getLatLng();
+            sendLocation(latlng.lat, latlng.lng);
+            map.panTo(latlng);
+        });
+
+        map.on('click', function (e) {
+            marker.setLatLng(e.latlng);
+            sendLocation(e.latlng.lat, e.latlng.lng);
+            map.panTo(e.latlng);
+        });
+
+        // Listen for messages from RN
+        document.addEventListener("message", handleMessage); // For Android
+        window.addEventListener("message", handleMessage);   // For iOS
+
+        function handleMessage(event) {
+            try {
+                const data = JSON.parse(event.data);
+                if (data.type === 'updateLocation') {
+                    const { latitude, longitude } = data.payload;
+                    var newLatLng = new L.LatLng(latitude, longitude);
+                    marker.setLatLng(newLatLng);
+                    map.setView(newLatLng, 17); // Zoom in on location update
+                }
+            } catch (e) {
+                console.error("Error parsing message", e);
+            }
+        }
+    </script>
+</body>
+
+</html>
